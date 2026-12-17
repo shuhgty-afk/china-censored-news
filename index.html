@@ -19,7 +19,11 @@ h2.sec{font-size:22px;margin:28px 0 6px}p.note{color:#555;font-size:16px;margin:
 .warn{background:#fdedec;border-left:4px solid #c0392b;padding:10px 12px;font-size:16px}
 .tag{display:inline-block;background:#eee;border-radius:6px;padding:2px 10px;margin:3px 4px 3px 0;font-size:15px}
 .link a{color:#1a5276;font-weight:700;text-decoration:none}
-footer{text-align:center;color:#888;font-size:13px;padding:24px 16px 40px}
+footer{text-align:center;color:#888;font-size:13px;padding:24px 16px 110px}
+#pager{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;z-index:99}
+#pager button{padding:7px 16px;border-radius:999px;border:1px solid #999;background:#fff;font-size:16px;cursor:pointer}
+#pager button:disabled{opacity:.4}
+#pager input{width:56px;padding:6px;border:1px solid #999;border-radius:999px;text-align:center;font-size:16px}
 </style></head><body>
 <header><h1>中国大陆被审查新闻 · 境外报道与删除档案</h1>
 <p>独立新项目样本 · 试采集 24 条 · 与旧民生看板完全独立 · 尚未扩大采集</p></header>
@@ -273,7 +277,17 @@ footer{text-align:center;color:#888;font-size:13px;padding:24px 16px 40px}
 </article>
 </div>
 <footer>本页内容抓取自公开来源，仅供个人学习交流，版权归原作者及原媒体所有，如有侵权请联系删除；内容不代表本站立场。</footer>
+<div id="pager"><button id="pgPrev" onclick="gotoPage(page-1)">‹ 上一页</button><span id="pgInfo"></span><input id="pgInput" type="number" min="1" aria-label="页码" onkeydown="if(event.key==='Enter')gotoPage(parseInt(this.value)||1)"><button onclick="gotoPage(parseInt(document.getElementById('pgInput').value)||1)">跳转</button><button id="pgNext" onclick="gotoPage(page+1)">下一页 ›</button></div>
 <script>
-function filt(s,btn){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));btn.classList.add('on');
-document.querySelectorAll('.card').forEach(c=>c.style.display=(s==='all'||c.dataset.status===s)?'':'none');}
+let curFilter='all',page=1;const PAGE_SIZE=10;
+function applyPage(){const vis=[...document.querySelectorAll('.card')].filter(c=>curFilter==='all'||c.dataset.status===curFilter);
+const totalPages=Math.max(1,Math.ceil(vis.length/PAGE_SIZE));page=Math.min(Math.max(1,page),totalPages);
+document.querySelectorAll('.card').forEach(c=>c.style.display='none');
+vis.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach(c=>c.style.display='');
+document.getElementById('pgInfo').textContent='第 '+page+'/'+totalPages+' 页 · 共 '+vis.length+' 条';
+document.getElementById('pgInput').value=page;document.getElementById('pgInput').max=totalPages;
+document.getElementById('pgPrev').disabled=page<=1;document.getElementById('pgNext').disabled=page>=totalPages;}
+function gotoPage(p){page=p;applyPage();window.scrollTo(0,0)}
+function filt(s,btn){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));btn.classList.add('on');curFilter=s;page=1;applyPage();}
+applyPage();
 </script></body></html>
